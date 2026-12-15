@@ -1,0 +1,68 @@
+# Trekso Employee Bus Management System – Dart Practices
+
+## Day 03 – Dart Fundamentals
+
+### Objective
+To learn Dart programming fundamentals and apply them to the Employee Bus Management System through practical exercises.
+
+### Topics Covered
+1. Dart Basics
+2. Variables and Data Types
+3. Operators and Conditional Statements
+4. Functions
+5. Collections – List, Set and Map
+6. Null Safety
+7. Asynchronous Programming – Future, async, await and try-catch
+8. Mini Bus Management Console Application
+
+### Project Structure
+
+```text
+dart_practices/
+│
+├── day-03/
+│   ├── day03_basics.dart
+│   ├── variables.dart
+│   ├── seat_availability.dart
+│   ├── functions.dart
+│   ├── route_collection.dart
+│   ├── null_safety.dart
+│   ├── async_basics.dart
+│   └── mini_bus_management.dart
+│
+└── README.md
+```
+
+### Mini Application Features
+- Display bus and driver information.
+- Manage bus routes and intermediate stops.
+- Calculate total, booked and available seats.
+- Validate employee seat bookings.
+- Handle driver assignment and nullable information.
+- Load route information asynchronously.
+- Handle exceptions using try-catch.
+
+### Technologies Used
+- Dart Programming Language
+- Dart SDK
+- Visual Studio Code
+
+### How to Run
+
+Open the terminal in the project root directory and execute:
+
+```bash
+dart run dart_practices/day-03/day03_basics.dart
+```
+
+To run the mini bus management application:
+
+```bash
+dart run dart_practices/day-03/mini_bus_management.dart
+```
+
+### Learning Outcomes
+- Understood Dart programming fundamentals.
+- Practised functions and collections.
+- Implemented null safety and asynchronous programming.
+- Developed a console-based bus route and seat management application.
