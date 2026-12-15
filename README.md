@@ -19,16 +19,14 @@ To learn Dart programming fundamentals and apply them to the Employee Bus Manage
 
 ```text
 dart_practices/
-│
-├── day-03/
-│   ├── day03_basics.dart
-│   ├── variables.dart
-│   ├── seat_availability.dart
-│   ├── functions.dart
-│   ├── route_collection.dart
-│   ├── null_safety.dart
-│   ├── async_basics.dart
-│   └── mini_bus_management.dart
+│── day03_basics.dart
+│── variables.dart
+│── seat_availability.dart
+│── functions.dart
+│── route_collection.dart
+│── null_safety.dart
+│── async_basics.dart
+│── mini_bus_management.dart
 │
 └── README.md
 ```
