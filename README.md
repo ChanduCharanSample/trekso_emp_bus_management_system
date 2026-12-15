@@ -52,13 +52,13 @@ dart_practices/
 Open the terminal in the project root directory and execute:
 
 ```bash
-dart run dart_practices/day-03/day03_basics.dart
+dart run dart_practices/day03_basics.dart
 ```
 
 To run the mini bus management application:
 
 ```bash
-dart run dart_practices/day-03/mini_bus_management.dart
+dart run dart_practices/mini_bus_management.dart
 ```
 
 ### Learning Outcomes
