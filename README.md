@@ -64,3 +64,13 @@ dart run dart_practices/mini_bus_management.dart
 - Practised functions and collections.
 - Implemented null safety and asynchronous programming.
 - Developed a console-based bus route and seat management application.
+
+## Day 05 – PHP Foundations, Laravel Structure & Environment Configuration
+
+Day 05 covers PHP fundamentals, arrays/functions, OOP and namespaces (in
+`trekso_backend/php_practices/`), Composer/Laravel structure and request
+lifecycle documentation, environment and Git security, and the backend
+health-check endpoint (`GET /api/health`).
+
+Full report with commands, actual outputs and test results:
+[docs/Day-05-Report.md](docs/Day-05-Report.md).
