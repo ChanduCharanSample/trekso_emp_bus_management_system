@@ -395,8 +395,9 @@ All commands were run from `trekso_backend` unless noted.
    - Resolution: MySQL manual checks were limited to read endpoints and validation-failure requests. The valid creation flow (including persistence and password hashing verification) was tested against a disposable SQLite database seeded with the existing seeders, then the temporary database was deleted. Automated feature tests use SQLite in-memory with `RefreshDatabase`. Post-verification MySQL counts confirmed Day 07 data remained unchanged.
 
 4. **Remote target branch `develop` is not present.**
-   - `origin` currently contains only `main`, `feature/day-06-mysql-schema-design` and `feature/day-07-laravel-migrations-seeders`; it has no `develop` branch.
-   - GitHub CLI (`gh`) is also not installed, so a pull request cannot be opened from this environment. Git status is reported in Section 14.
+   - `origin` currently contains only `main`, `feature/day-06-mysql-schema-design`, `feature/day-07-laravel-migrations-seeders` and the newly pushed `feature/day-08-laravel-api-routing`; it has no `develop` branch.
+   - GitHub CLI (`gh`) is also not installed, so a pull request cannot be opened from this environment.
+   - Resolution: the Day 08 feature branch was pushed to `origin` without force. Creating a pull request targeting `develop` remains blocked until a `develop` branch exists on the remote and the PR is opened manually through the GitHub UI or another tool.
 
 ---
 
@@ -410,4 +411,4 @@ All commands were run from `trekso_backend` unless noted.
 - **Live MySQL integrity:** Post-verification counts remain: 8 users, 3 roles, 8 user_roles, 5 employees (`EMP-0001`–`EMP-0005`), 2 drivers, 3 buses, 2 routes, 5 stops, 3 trips, 5 bookings, 3 boarding records.
 - **Postman collection:** Valid Collection v2.1 JSON at `docs/postman/Employee_Bus_Management_API_V1.postman_collection.json`, named `Employee Bus Management System - API V1`, with `base_url`, all required endpoints and scenario test scripts.
 - **Documentation:** This consolidated report includes all required sections and 10 screenshot placeholders.
-- **Git submission:** Day 08 work is committed locally on `feature/day-08-laravel-api-routing`, created from the Day 07 branch. Only Day 08 files were staged; unrelated Flutter plugin-registrant changes and `.idea/` were preserved uncommitted, and `.env` was not committed. The feature branch push/PR status is recorded in the final completion summary; a PR targeting `develop` remains blocked until a `develop` branch exists on the remote and the branch is pushed/opened manually or via GitHub UI.
+- **Git submission:** Day 08 work is committed and pushed on `feature/day-08-laravel-api-routing` (tracking `origin/feature/day-08-laravel-api-routing`), created from the Day 07 branch. Exactly 11 Day 08 files were committed; unrelated Flutter plugin-registrant changes and `.idea/` were preserved uncommitted, and `.env` was not committed. No pull request targeting `develop` was created because the remote has no `develop` branch and GitHub CLI (`gh`) is not installed; create `develop` and open the PR manually through GitHub UI after reviewing the branch.
