@@ -1,0 +1,1121 @@
+{
+    "info": {
+        "_postman_id": "a7e9c1d2-4b6f-4c3a-9e8d-2f5a7b9c0d09",
+        "name": "Employee Bus Management System - Authentication & RBAC",
+        "description": "Postman Collection v2.1 for Day 09 authentication and role-based access control on the Trekso Employee Bus Management System API v1. Uses synthetic development accounts only. Start the Laravel backend with `php artisan serve` and ensure the Day 09 test accounts are seeded.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "base_url",
+            "value": "http://127.0.0.1:8000/api/v1",
+            "type": "string"
+        },
+        {
+            "key": "employee_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "driver_token",
+            "value": "",
+            "type": "string"
+        },
+        {
+            "key": "admin_token",
+            "value": "",
+            "type": "string"
+        }
+    ],
+    "item": [
+        {
+            "name": "Authentication",
+            "item": [
+                {
+                    "name": "1. Employee Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Login response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Login successful.');",
+                                    "    pm.expect(json.data.token_type).to.eql('Bearer');",
+                                    "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+                                    "    pm.expect(json.data.user.email).to.eql('rahul@example.com');",
+                                    "    const roles = json.data.user.roles.map(function (role) { return role.name.toLowerCase(); });",
+                                    "    pm.expect(roles).to.include('employee');",
+                                    "});",
+                                    "pm.test('Password is not exposed', function () {",
+                                    "    const body = pm.response.text();",
+                                    "    pm.expect(body).to.not.include('password');",
+                                    "    pm.expect(body).to.not.include('Trekso@Day09');",
+                                    "});",
+                                    "if (json.success && json.data && json.data.access_token) {",
+                                    "    pm.collectionVariables.set('employee_token', json.data.access_token);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('employee_token', json.data.access_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"rahul@example.com\",\n    \"password\": \"Trekso@Day09\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Logs in the synthetic employee account and saves employee_token."
+                    }
+                },
+                {
+                    "name": "2. Driver Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Login response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Login successful.');",
+                                    "    pm.expect(json.data.token_type).to.eql('Bearer');",
+                                    "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+                                    "    pm.expect(json.data.user.email).to.eql('arjun@example.com');",
+                                    "    const roles = json.data.user.roles.map(function (role) { return role.name.toLowerCase(); });",
+                                    "    pm.expect(roles).to.include('driver');",
+                                    "});",
+                                    "pm.test('Password is not exposed', function () {",
+                                    "    const body = pm.response.text();",
+                                    "    pm.expect(body).to.not.include('password');",
+                                    "    pm.expect(body).to.not.include('Trekso@Day09');",
+                                    "});",
+                                    "if (json.success && json.data && json.data.access_token) {",
+                                    "    pm.collectionVariables.set('driver_token', json.data.access_token);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('driver_token', json.data.access_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"arjun@example.com\",\n    \"password\": \"Trekso@Day09\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Logs in the synthetic driver account and saves driver_token."
+                    }
+                },
+                {
+                    "name": "3. Admin Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Login response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Login successful.');",
+                                    "    pm.expect(json.data.token_type).to.eql('Bearer');",
+                                    "    pm.expect(json.data.access_token).to.be.a('string').and.not.empty;",
+                                    "    pm.expect(json.data.user.email).to.eql('admin@example.com');",
+                                    "    const roles = json.data.user.roles.map(function (role) { return role.name.toLowerCase(); });",
+                                    "    pm.expect(roles).to.include('admin');",
+                                    "});",
+                                    "pm.test('Password is not exposed', function () {",
+                                    "    const body = pm.response.text();",
+                                    "    pm.expect(body).to.not.include('password');",
+                                    "    pm.expect(body).to.not.include('Trekso@Day09');",
+                                    "});",
+                                    "if (json.success && json.data && json.data.access_token) {",
+                                    "    pm.collectionVariables.set('admin_token', json.data.access_token);",
+                                    "    if (pm.environment && pm.environment.name) {",
+                                    "        pm.environment.set('admin_token', json.data.access_token);",
+                                    "    }",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"admin@example.com\",\n    \"password\": \"Trekso@Day09\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "description": "Logs in the synthetic administrator account and saves admin_token."
+                    }
+                },
+                {
+                    "name": "4. Login - Invalid Password",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Invalid email or password.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"rahul@example.com\",\n    \"password\": \"WrongPassword@123\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "5. Login - Non-existent Email",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Invalid email or password.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"nobody@example.com\",\n    \"password\": \"Trekso@Day09\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "6. Login - Missing Email",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', function () {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Validation error is returned for email', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Validation failed.');",
+                                    "    pm.expect(json.errors).to.have.property('email');",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"password\": \"Trekso@Day09\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "7. Login - Missing Password",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', function () {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Validation error is returned for password', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Validation failed.');",
+                                    "    pm.expect(json.errors).to.have.property('password');",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"rahul@example.com\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "8. Login - Invalid Email Format",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 422', function () {",
+                                    "    pm.response.to.have.status(422);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Validation error is returned for email', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Validation failed.');",
+                                    "    pm.expect(json.errors).to.have.property('email');",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "login"
+                            ]
+                        },
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email\": \"not-an-email\",\n    \"password\": \"Trekso@Day09\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Role Dashboards",
+            "item": [
+                {
+                    "name": "9. Employee Dashboard Access",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Dashboard response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Employee dashboard retrieved successfully.');",
+                                    "    pm.expect(json.data.user.email).to.eql('rahul@example.com');",
+                                    "    const roles = json.data.user.roles.map(function (role) { return role.name.toLowerCase(); });",
+                                    "    pm.expect(roles).to.include('employee');",
+                                    "});",
+                                    "pm.test('Password is not exposed', function () {",
+                                    "    pm.expect(pm.response.text()).to.not.include('password');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{employee_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/employee/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "employee",
+                                "dashboard"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "10. Driver Dashboard Access",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Dashboard response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Driver dashboard retrieved successfully.');",
+                                    "    pm.expect(json.data.user.email).to.eql('arjun@example.com');",
+                                    "    const roles = json.data.user.roles.map(function (role) { return role.name.toLowerCase(); });",
+                                    "    pm.expect(roles).to.include('driver');",
+                                    "});",
+                                    "pm.test('Password is not exposed', function () {",
+                                    "    pm.expect(pm.response.text()).to.not.include('password');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{driver_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/driver/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "driver",
+                                "dashboard"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "11. Admin Dashboard Access",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Dashboard response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Admin dashboard retrieved successfully.');",
+                                    "    pm.expect(json.data.user.email).to.eql('admin@example.com');",
+                                    "    const roles = json.data.user.roles.map(function (role) { return role.name.toLowerCase(); });",
+                                    "    pm.expect(roles).to.include('admin');",
+                                    "});",
+                                    "pm.test('Password is not exposed', function () {",
+                                    "    pm.expect(pm.response.text()).to.not.include('password');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "dashboard"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "12. Employee Attempting Admin Access",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 403', function () {",
+                                    "    pm.response.to.have.status(403);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the forbidden error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Forbidden.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{employee_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "dashboard"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "13. Driver Attempting Admin Access",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 403', function () {",
+                                    "    pm.response.to.have.status(403);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the forbidden error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Forbidden.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{driver_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/dashboard",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "dashboard"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Protected Profile & Token Security",
+            "item": [
+                {
+                    "name": "14. Unauthenticated Protected Request",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/profile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "15. Invalid Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer invalid-token",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/profile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "profile"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "16. Logout",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Logout response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Logout successful.');",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{employee_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/logout",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "logout"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "17. Reusing Revoked Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 401', function () {",
+                                    "    pm.response.to.have.status(401);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Response follows the error structure', function () {",
+                                    "    pm.expect(json.success).to.eql(false);",
+                                    "    pm.expect(json.message).to.eql('Unauthenticated.');",
+                                    "    pm.expect(json.errors).to.eql(null);",
+                                    "    pm.expect(json.data).to.eql(null);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{employee_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/profile",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "profile"
+                            ]
+                        },
+                        "description": "Uses the employee token revoked by test 16; expected to return 401."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Admin Endpoints (Additional)",
+            "item": [
+                {
+                    "name": "18. Admin Employees Listing",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Admin listing response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Employees retrieved successfully.');",
+                                    "    pm.expect(json.data).to.be.an('array');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/employees",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "employees"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "19. Admin Buses Listing",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Admin listing response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Buses retrieved successfully.');",
+                                    "    pm.expect(json.data).to.be.an('array');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/buses",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "buses"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "name": "20. Admin Trips Listing",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});",
+                                    "const json = pm.response.json();",
+                                    "pm.test('Admin listing response follows success structure', function () {",
+                                    "    pm.expect(json.success).to.eql(true);",
+                                    "    pm.expect(json.message).to.eql('Trips retrieved successfully.');",
+                                    "    pm.expect(json.data).to.be.an('array');",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Accept",
+                                "value": "application/json",
+                                "type": "text"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{admin_token}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{base_url}}/admin/trips",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "admin",
+                                "trips"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

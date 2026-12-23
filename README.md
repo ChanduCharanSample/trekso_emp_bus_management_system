@@ -74,3 +74,11 @@ health-check endpoint (`GET /api/health`).
 
 Full report with commands, actual outputs and test results:
 [docs/Day-05-Report.md](docs/Day-05-Report.md).
+
+## Day 08 – Laravel API v1 Routing & Controllers
+
+The existing Laravel backend now exposes versioned REST API endpoints under `/api/v1` for employees, buses and trips. See [docs/Day_08_Implementation_Report.md](docs/Day_08_Implementation_Report.md) and [docs/postman/Employee_Bus_Management_API_V1.postman_collection.json](docs/postman/Employee_Bus_Management_API_V1.postman_collection.json).
+
+## Day 09 – Authentication & Role-Based Access Control
+
+Laravel Sanctum bearer-token authentication, login/logout/profile endpoints, role-based middleware and employee/driver/admin dashboards and admin endpoints are implemented in `trekso_backend`. See [trekso_backend/README.md](trekso_backend/README.md) for Sanctum setup, synthetic development test accounts, protected endpoints, Postman collection instructions and testing details.
