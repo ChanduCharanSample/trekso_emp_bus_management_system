@@ -13,7 +13,9 @@ class CustomTextField extends StatelessWidget {
     this.validator,
     this.keyboardType,
     this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
     this.onFieldSubmitted,
+    this.enabled = true,
   });
 
   final String label;
@@ -25,7 +27,9 @@ class CustomTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final TextCapitalization textCapitalization;
   final ValueChanged<String>? onFieldSubmitted;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +38,10 @@ class CustomTextField extends StatelessWidget {
       obscureText: obscureText,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
+      textCapitalization: textCapitalization,
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
+      enabled: enabled,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,

@@ -1,0 +1,23 @@
+/// Central configuration for the Trekso Laravel API.
+class ApiConfig {
+  ApiConfig._();
+
+  /// Base URL for API v1.
+  ///
+  /// `10.0.2.2` is the host machine loopback address as seen from the Android
+  /// emulator. Override it for another target with:
+  /// `--dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1`
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'http://10.0.2.2:8000/api/v1',
+  );
+
+  static const String loginPath = '/login';
+  static const String logoutPath = '/logout';
+  static const String profilePath = '/profile';
+  static const String employeeDashboardPath = '/employee/dashboard';
+  static const String driverDashboardPath = '/driver/dashboard';
+  static const String adminDashboardPath = '/admin/dashboard';
+
+  static const Duration requestTimeout = Duration(seconds: 15);
+}
