@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BusController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EmployeeController;
+use App\Http\Controllers\Api\V1\EmployeeProfileController;
 use App\Http\Controllers\Api\V1\TripController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,12 +32,19 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
     Route::get('/trips', [TripController::class, 'index'])->name('trips.index');
 
+
     // Day 09 authentication endpoints.
     Route::post('/login', [AuthController::class, 'login'])->name('login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+        Route::get('/employee/profile', [EmployeeProfileController::class, 'show'])
+            ->middleware('role:employee')
+            ->name('employee.profile.show');
+        Route::put('/employee/profile', [EmployeeProfileController::class, 'update'])
+            ->middleware('role:employee')
+            ->name('employee.profile.update');
 
         // Role-specific dashboards.
         Route::get('/employee/dashboard', [DashboardController::class, 'employee'])
