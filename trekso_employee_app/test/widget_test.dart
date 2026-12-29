@@ -1096,16 +1096,171 @@ void main() {
       expect(find.text('Fetched Profile'), findsOneWidget);
       expect(find.text('EMP-TEST'), findsOneWidget);
       expect(find.text('fetched@example.test'), findsOneWidget);
+      expect(find.text('+91 90000 11111'), findsOneWidget);
+      await _tapVisible(tester, find.text('Edit Phone'));
+      await tester.pumpAndSettle();
+      expect(find.text('Edit Phone'), findsOneWidget);
+      expect(find.byType(TextFormField), findsOneWidget);
+      final TextFormField phoneField = tester.widget<TextFormField>(
+        find.byType(TextFormField),
+      );
+      expect(phoneField.controller?.text, '+91 90000 11111');
+      await tester.enterText(find.byType(TextFormField), '+91-9000000000');
+      await _tapVisible(tester, find.text('Save changes'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Employee profile updated successfully.'),
+        findsOneWidget,
+      );
+      expect(find.text('+91-9000000000'), findsOneWidget);
+      expect(find.text('EMP-TEST'), findsOneWidget);
+      expect(find.text('fetched@example.test'), findsOneWidget);
+      expect(harness.requests.last.method, 'PUT');
+      expect(harness.requests.last.url.path, '/api/v1/employee/profile');
+      expect(
+        _header(harness.requests.last, 'Authorization'),
+        'Bearer profile-token',
+      );
+      expect(jsonDecode(harness.requests.last.body), <String, dynamic>{
+        'phone': '+91-9000000000',
+      });
+    });
+
+    testWidgets('edit phone can be cancelled without saving', (
+      WidgetTester tester,
+    ) async {
+      final _AuthHarness harness = _AuthHarness(
+        (http.Request request) async =>
+            _jsonResponse(_success(_employeeJson())),
+        storage: _FakeStorage(token: 'profile-token'),
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          ProfileScreen(user: _userFrom(), authService: harness.authService),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('+91 90000 11111'), findsOneWidget);
+
+      await _tapVisible(tester, find.text('Edit Phone'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '+91-9999999999');
+      await _tapVisible(tester, find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Employee Profile'), findsOneWidget);
+      expect(find.text('Fetched Profile'), findsOneWidget);
+      expect(find.text('+91 90000 11111'), findsOneWidget);
+      expect(find.text('+91-9999999999'), findsNothing);
+      expect(find.text('Employee profile updated successfully.'), findsNothing);
+      expect(harness.requests, hasLength(1));
+      expect(harness.requests.single.method, 'GET');
+    });
+
+    testWidgets('edit phone validates input locally before sending a request', (
+      WidgetTester tester,
+    ) async {
+      final _AuthHarness harness = _AuthHarness(
+        (http.Request request) async =>
+            _jsonResponse(_success(_employeeJson())),
+        storage: _FakeStorage(token: 'profile-token'),
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          ProfileScreen(user: _userFrom(), authService: harness.authService),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, find.text('Edit Phone'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField), 'not-a-phone');
+      await _tapVisible(tester, find.text('Save changes'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Enter a valid phone number of up to 20 characters.'),
+        findsOneWidget,
+      );
+      expect(find.text('Edit Phone'), findsOneWidget);
+      expect(harness.requests, hasLength(1));
+      expect(harness.requests.single.method, 'GET');
+    });
+
+    testWidgets('edit phone displays server validation errors safely', (
+      WidgetTester tester,
+    ) async {
+      final _AuthHarness harness = _AuthHarness((http.Request request) async {
+        if (request.method == 'PUT') {
+          return _jsonResponse(
+            _error(
+              'Validation failed.',
+              422,
+              errors: <String, dynamic>{
+                'phone': <String>['The phone format is invalid.'],
+              },
+            ),
+            status: 422,
+          );
+        }
+        return _jsonResponse(_success(_employeeJson()));
+      }, storage: _FakeStorage(token: 'profile-token'));
+
+      await tester.pumpWidget(
+        _wrap(
+          ProfileScreen(user: _userFrom(), authService: harness.authService),
+        ),
+      );
+      await tester.pumpAndSettle();
       await _tapVisible(tester, find.text('Edit Phone'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), '+91-9000000000');
       await _tapVisible(tester, find.text('Save changes'));
       await tester.pumpAndSettle();
-      expect(find.text('+91-9000000000'), findsOneWidget);
-      expect(harness.requests.last.method, 'PUT');
-      expect(jsonDecode(harness.requests.last.body), <String, dynamic>{
-        'phone': '+91-9000000000',
-      });
+
+      expect(find.text('The phone format is invalid.'), findsOneWidget);
+      expect(find.text('Edit Phone'), findsOneWidget);
+      expect(
+        harness.requests.where(
+          (http.Request request) => request.method == 'PUT',
+        ),
+        hasLength(1),
+      );
+    });
+
+    testWidgets('profile load shows network error and recovers on retry', (
+      WidgetTester tester,
+    ) async {
+      int calls = 0;
+      final _AuthHarness harness = _AuthHarness((http.Request request) async {
+        calls++;
+        if (calls == 1) {
+          throw http.ClientException('offline');
+        }
+        return _jsonResponse(_success(_employeeJson()));
+      }, storage: _FakeStorage(token: 'profile-token'));
+
+      await tester.pumpWidget(
+        _wrap(
+          ProfileScreen(user: _userFrom(), authService: harness.authService),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Unable to connect to the server. Please check your internet connection.',
+        ),
+        findsOneWidget,
+      );
+
+      await _tapVisible(tester, find.text('Retry Profile'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Fetched Profile'), findsOneWidget);
+      expect(calls, 2);
     });
 
     testWidgets('shows an error and retries employee profile loading', (
