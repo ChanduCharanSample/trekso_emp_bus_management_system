@@ -96,6 +96,21 @@ class ApiService {
     );
   }
 
+  Future<Map<String, dynamic>> put(
+    String path, {
+    required Map<String, dynamic> body,
+    String? token,
+  }) {
+    final Uri uri = _buildUri(path);
+    return _send(
+      () => _client.put(
+        uri,
+        headers: _headers(token: token, hasJsonBody: true),
+        body: jsonEncode(body),
+      ),
+    );
+  }
+
   Uri _buildUri(String path) {
     final String normalizedBase = _baseUrl.endsWith('/')
         ? _baseUrl.substring(0, _baseUrl.length - 1)

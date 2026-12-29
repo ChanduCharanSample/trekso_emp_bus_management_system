@@ -1066,129 +1066,72 @@ void main() {
   });
 
   group('Profile screen', () {
-    testWidgets('loads and displays fetched profile information', (
+    testWidgets('loads employee details and updates the phone', (
       WidgetTester tester,
     ) async {
       final Completer<http.Response> profileCompleter =
           Completer<http.Response>();
-      final _AuthHarness harness = _AuthHarness(
-        (http.Request request) => profileCompleter.future,
-        storage: _FakeStorage(token: 'profile-token'),
-      );
-      final User initialUser = _userFrom(
-        name: 'Initial Name',
-        email: 'initial@example.test',
-        phone: null,
-        status: null,
-        roleNames: <String>['Employee'],
-      );
-
-      await tester.pumpWidget(
-        _wrap(
-          ProfileScreen(user: initialUser, authService: harness.authService),
-        ),
-      );
-
-      expect(find.text('Employee Profile'), findsOneWidget);
-      expect(find.text('Loading profile...'), findsOneWidget);
-
-      profileCompleter.complete(
-        _jsonResponse(
-          _success(
-            _userJson(
-              name: 'Fetched Profile',
-              email: 'fetched@example.test',
-              phone: '+91 90000 11111',
-              status: 'active',
-              roleNames: <String>['Employee'],
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Fetched Profile'), findsOneWidget);
-      expect(find.text('fetched@example.test'), findsOneWidget);
-      expect(find.text('+91 90000 11111'), findsOneWidget);
-      expect(find.text('active'), findsOneWidget);
-      expect(find.text('Employee'), findsWidgets);
-      expect(find.text('Initial Name'), findsNothing);
-      expect(
-        find.textContaining('Showing your last authenticated session details'),
-        findsNothing,
-      );
-
-      expect(harness.requests, hasLength(1));
-      expect(
-        _header(harness.requests.single, 'Authorization'),
-        'Bearer profile-token',
-      );
-    });
-
-    testWidgets('shows labeled fallback on server error and can retry', (
-      WidgetTester tester,
-    ) async {
-      int profileCalls = 0;
       final _AuthHarness harness = _AuthHarness((http.Request request) async {
-        profileCalls += 1;
-        if (profileCalls == 1) {
+        if (request.method == 'PUT') {
+          final Map<String, dynamic> body =
+              jsonDecode(request.body) as Map<String, dynamic>;
           return _jsonResponse(
-            _error('SQLSTATE secret internal details', 500),
-            status: 500,
+            _success(_employeeJson(phone: body['phone'] as String)),
           );
         }
-        return _jsonResponse(
-          _success(
-            _userJson(
-              name: 'Recovered Profile',
-              email: 'recovered@example.test',
-              phone: '+91 90000 22222',
-              status: 'active',
-              roleNames: <String>['Employee'],
-            ),
-          ),
-        );
+        return profileCompleter.future;
       }, storage: _FakeStorage(token: 'profile-token'));
-      final User sessionUser = _userFrom(
-        name: 'Session Fallback',
-        email: 'fallback@example.test',
-        phone: '+91 90000 33333',
-        status: null,
-        roleNames: <String>['Employee'],
-      );
 
       await tester.pumpWidget(
         _wrap(
-          ProfileScreen(user: sessionUser, authService: harness.authService),
+          ProfileScreen(
+            user: _userFrom(name: 'Initial Name'),
+            authService: harness.authService,
+          ),
+        ),
+      );
+      expect(find.text('Loading profile...'), findsOneWidget);
+      profileCompleter.complete(_jsonResponse(_success(_employeeJson())));
+      await tester.pumpAndSettle();
+      expect(find.text('Fetched Profile'), findsOneWidget);
+      expect(find.text('EMP-TEST'), findsOneWidget);
+      expect(find.text('fetched@example.test'), findsOneWidget);
+      await _tapVisible(tester, find.text('Edit Phone'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '+91-9000000000');
+      await _tapVisible(tester, find.text('Save changes'));
+      await tester.pumpAndSettle();
+      expect(find.text('+91-9000000000'), findsOneWidget);
+      expect(harness.requests.last.method, 'PUT');
+      expect(jsonDecode(harness.requests.last.body), <String, dynamic>{
+        'phone': '+91-9000000000',
+      });
+    });
+
+    testWidgets('shows an error and retries employee profile loading', (
+      WidgetTester tester,
+    ) async {
+      int calls = 0;
+      final _AuthHarness harness = _AuthHarness((http.Request request) async {
+        calls++;
+        return calls == 1
+            ? _jsonResponse(_error('Server error', 500), status: 500)
+            : _jsonResponse(_success(_employeeJson()));
+      }, storage: _FakeStorage(token: 'profile-token'));
+      await tester.pumpWidget(
+        _wrap(
+          ProfileScreen(user: _userFrom(), authService: harness.authService),
         ),
       );
       await tester.pumpAndSettle();
-
-      expect(find.text('Session Fallback'), findsOneWidget);
-      expect(find.text('fallback@example.test'), findsOneWidget);
-      expect(find.text('+91 90000 33333'), findsOneWidget);
       expect(
         find.text('The server encountered an error. Please try again later.'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('Showing your last authenticated session details'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('SQLSTATE'), findsNothing);
-      expect(find.text('Retry Profile'), findsOneWidget);
-
       await _tapVisible(tester, find.text('Retry Profile'));
       await tester.pumpAndSettle();
-
-      expect(find.text('Recovered Profile'), findsOneWidget);
-      expect(find.text('recovered@example.test'), findsOneWidget);
-      expect(find.text('Recovered Profile'), findsOneWidget);
-      expect(
-        find.textContaining('Showing your last authenticated session details'),
-        findsNothing,
-      );
-      expect(profileCalls, 2);
+      expect(find.text('Fetched Profile'), findsOneWidget);
+      expect(calls, 2);
     });
 
     testWidgets(
@@ -1333,15 +1276,14 @@ void main() {
             }),
           );
         }
-        if (request.url.path.endsWith('/profile')) {
+        if (request.url.path.endsWith('/employee/profile')) {
           return _jsonResponse(
-            _success(
-              _userJson(
-                name: 'Navigation Tester',
-                email: 'navigation.tester@example.test',
-                roleNames: <String>['Employee'],
-              ),
-            ),
+            _success(<String, dynamic>{
+              ..._employeeJson(),
+              'name': 'Navigation Tester',
+              'email': 'navigation.tester@example.test',
+              'employee_code': 'EMP-NAV',
+            }),
           );
         }
         return _jsonResponse(_error('Not found', 404), status: 404);
@@ -1810,3 +1752,16 @@ class _AuthHarness {
   late final MockClient client;
   late final AuthService authService;
 }
+
+Map<String, dynamic> _employeeJson({String phone = '+91 90000 11111'}) =>
+    <String, dynamic>{
+      'id': 1,
+      'employee_code': 'EMP-TEST',
+      'name': 'Fetched Profile',
+      'email': 'fetched@example.test',
+      'phone': phone,
+      'department': 'IT',
+      'designation': 'Developer',
+      'office_location': 'Vijayawada',
+      'joining_date': '2026-12-22',
+    };

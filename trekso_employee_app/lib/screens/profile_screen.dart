@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:trekso_employee_app/models/user.dart';
 import 'package:trekso_employee_app/screens/login_screen.dart';
+import 'package:trekso_employee_app/screens/employee_profile_view.dart';
 import 'package:trekso_employee_app/services/api_service.dart';
 import 'package:trekso_employee_app/services/auth_service.dart';
 import 'package:trekso_employee_app/widgets/custom_button.dart';
@@ -35,7 +36,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _user = widget.user;
-    _loadProfile();
+    if (widget.user.primaryRole != UserRole.employee) {
+      _loadProfile();
+    }
   }
 
   Future<void> _loadProfile() async {
@@ -89,6 +92,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _sessionExpired() async {
+    await widget.authService.clearSession();
+    if (!mounted) return;
+    _redirectToLogin('Your session has expired. Please log in again.');
+  }
+
   Future<void> _handleLogout() async {
     if (_loggingOut) {
       return;
@@ -127,6 +136,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.user.primaryRole == UserRole.employee) {
+      return EmployeeProfileView(
+        authService: widget.authService,
+        loggingOut: _loggingOut,
+        onLogout: _handleLogout,
+        onSessionExpired: _sessionExpired,
+      );
+    }
     final ThemeData theme = Theme.of(context);
 
     return Scaffold(

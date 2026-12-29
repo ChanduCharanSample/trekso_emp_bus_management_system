@@ -15,6 +15,7 @@ class ApiConfig {
   static const String loginPath = '/login';
   static const String logoutPath = '/logout';
   static const String profilePath = '/profile';
+  static const String employeeProfilePath = '/employee/profile';
   static const String employeeDashboardPath = '/employee/dashboard';
   static const String driverDashboardPath = '/driver/dashboard';
   static const String adminDashboardPath = '/admin/dashboard';

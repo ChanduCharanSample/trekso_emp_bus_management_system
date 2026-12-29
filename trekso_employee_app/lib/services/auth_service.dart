@@ -1,5 +1,6 @@
 import 'package:trekso_employee_app/core/api_config.dart';
 import 'package:trekso_employee_app/models/user.dart';
+import 'package:trekso_employee_app/models/employee_profile.dart';
 import 'package:trekso_employee_app/services/api_service.dart';
 import 'package:trekso_employee_app/services/auth_storage_service.dart';
 
@@ -142,6 +143,42 @@ class AuthService {
       }
       rethrow;
     }
+  }
+
+  Future<EmployeeProfile> fetchEmployeeProfile() => _employeeProfile();
+
+  Future<EmployeeProfile> updateEmployeePhone(String? phone) =>
+      _employeeProfile(update: true, phone: phone);
+
+  Future<EmployeeProfile> _employeeProfile({
+    bool update = false,
+    String? phone,
+  }) async {
+    final String? token = await _storage.readToken();
+    if (token == null || token.isEmpty) {
+      throw const ApiException(
+        message: 'You are not signed in. Please log in again.',
+        statusCode: 401,
+      );
+    }
+    final Map<String, dynamic> response = update
+        ? await _api.put(
+            ApiConfig.employeeProfilePath,
+            token: token,
+            body: <String, dynamic>{'phone': phone},
+          )
+        : await _api.get(ApiConfig.employeeProfilePath, token: token);
+    final dynamic data = response['data'];
+    if (response['success'] == true && data is Map) {
+      try {
+        return EmployeeProfile.fromJson(Map<String, dynamic>.from(data));
+      } on FormatException {
+        // Report malformed payloads through the existing API error interface.
+      }
+    }
+    throw const ApiException(
+      message: 'Received an unexpected response from the server.',
+    );
   }
 
   /// Requests server-side token revocation and always clears the local session.
