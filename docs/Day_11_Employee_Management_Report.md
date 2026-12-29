@@ -31,11 +31,12 @@ No schema changes or live data changes were made. Functional tests create synthe
 - PHP syntax checks passed for the controller, route file and new feature test.
 - Laravel route:list showed GET and PUT profile routes.
 - EmployeeProfileTest passed 3 tests with 19 assertions using in-memory SQLite.
+- A subsequent run of BusApiTest, TripApiTest and EmployeeProfileTest passed 7 tests with 124 assertions using in-memory SQLite.
 - Flutter analyze lib passed with no issues.
 - Project-wide Flutter analyze initially reported existing warnings in dart_practices and a new regular expression warning. The expression was corrected.
-- Flutter test initially reported 43 passed and 4 failed. Profile fixtures were updated. The employee edit, retry and dashboard navigation tests subsequently passed individually. The complete suite was not rerun after the changes.
+- Flutter test initially reported 43 passed and 4 failed. Profile fixtures were updated. A subsequent run of the employee edit, retry and dashboard navigation tests passed all 3 tests. The complete suite was not rerun after the changes.
 - Flutter debug APK build passed, producing build/app/outputs/flutter-apk/app-debug.apk.
-- Full Laravel suite and dedicated authorization checks were not run.
+- The full Laravel suite, missing or invalid token tests, role authorization tests and cross-employee isolation tests were not run.
 
 ## Postman guide
 
