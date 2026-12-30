@@ -1,6 +1,8 @@
 import 'package:trekso_employee_app/core/api_config.dart';
-import 'package:trekso_employee_app/models/user.dart';
+import 'package:trekso_employee_app/models/bus.dart';
+import 'package:trekso_employee_app/models/driver.dart';
 import 'package:trekso_employee_app/models/employee_profile.dart';
+import 'package:trekso_employee_app/models/user.dart';
 import 'package:trekso_employee_app/services/api_service.dart';
 import 'package:trekso_employee_app/services/auth_storage_service.dart';
 
@@ -179,6 +181,194 @@ class AuthService {
     throw const ApiException(
       message: 'Received an unexpected response from the server.',
     );
+  }
+
+  /// Fetches all buses with their current driver assignment (admin only).
+  Future<List<Bus>> fetchBuses() async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.adminBusesPath, token: token),
+    );
+    return _parseList(response, Bus.fromJson);
+  }
+
+  /// Fetches a single bus with its current driver assignment (admin only).
+  Future<Bus> fetchBus(int id) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.adminBusPath(id), token: token),
+    );
+    return _parseItem(response, Bus.fromJson);
+  }
+
+  /// Creates a bus from a validated request payload (admin only).
+  Future<Bus> createBus(Map<String, dynamic> payload) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.post(ApiConfig.adminBusesPath, body: payload, token: token),
+    );
+    return _parseItem(response, Bus.fromJson);
+  }
+
+  /// Updates permitted bus fields (admin only).
+  Future<Bus> updateBus(int id, Map<String, dynamic> payload) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.put(ApiConfig.adminBusPath(id), body: payload, token: token),
+    );
+    return _parseItem(response, Bus.fromJson);
+  }
+
+  /// Updates only the status field of a bus (admin only).
+  Future<Bus> updateBusStatus(int id, String status) =>
+      updateBus(id, <String, dynamic>{'status': status});
+
+  /// Permanently deletes an unreferenced bus (admin only).
+  Future<void> deleteBus(int id) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.delete(ApiConfig.adminBusPath(id), token: token),
+    );
+    _ensureSuccess(response);
+  }
+
+  /// Assigns an available driver to an active bus, replacing any current driver.
+  Future<Bus> assignDriver(int busId, int driverId) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.post(
+        ApiConfig.adminBusAssignDriverPath(busId),
+        body: <String, dynamic>{'driver_id': driverId},
+        token: token,
+      ),
+    );
+    return _parseItem(response, Bus.fromJson);
+  }
+
+  /// Removes the current driver assignment from a bus without touching trips.
+  Future<Bus> unassignDriver(int busId) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.delete(ApiConfig.adminBusAssignDriverPath(busId), token: token),
+    );
+    return _parseItem(response, Bus.fromJson);
+  }
+
+  /// Fetches all drivers with linked user and assigned bus details (admin only).
+  Future<List<Driver>> fetchDrivers() async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.adminDriversPath, token: token),
+    );
+    return _parseList(response, Driver.fromJson);
+  }
+
+  /// Fetches a single driver profile (admin only).
+  Future<Driver> fetchDriver(int id) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.adminDriverPath(id), token: token),
+    );
+    return _parseItem(response, Driver.fromJson);
+  }
+
+  /// Creates a driver profile, optionally with a new linked user account.
+  Future<Driver> createDriver(Map<String, dynamic> payload) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.post(ApiConfig.adminDriversPath, body: payload, token: token),
+    );
+    return _parseItem(response, Driver.fromJson);
+  }
+
+  /// Updates permitted driver profile fields (admin only).
+  Future<Driver> updateDriver(int id, Map<String, dynamic> payload) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.put(ApiConfig.adminDriverPath(id), body: payload, token: token),
+    );
+    return _parseItem(response, Driver.fromJson);
+  }
+
+  /// Updates only the availability status of a driver (admin only).
+  Future<Driver> updateDriverStatus(int id, String status) =>
+      updateDriver(id, <String, dynamic>{'availability_status': status});
+
+  /// Permanently deletes an unreferenced driver profile (admin only).
+  Future<void> deleteDriver(int id) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.delete(ApiConfig.adminDriverPath(id), token: token),
+    );
+    _ensureSuccess(response);
+  }
+
+  Future<Map<String, dynamic>> _authorizedRequest(
+    Future<Map<String, dynamic>> Function(String token) request,
+  ) async {
+    final String? token = await _storage.readToken();
+    if (token == null || token.isEmpty) {
+      throw const ApiException(
+        message: 'You are not signed in. Please log in again.',
+        statusCode: 401,
+      );
+    }
+
+    try {
+      return await request(token);
+    } on ApiException catch (exception) {
+      if (exception.isUnauthorized) {
+        await clearSession();
+      }
+      rethrow;
+    } catch (_) {
+      throw const ApiException(
+        message: 'Received an unexpected response from the server.',
+      );
+    }
+  }
+
+  T _parseItem<T>(
+    Map<String, dynamic> response,
+    T Function(Map<String, dynamic> json) parser,
+  ) {
+    final dynamic data = response['data'];
+    if (response['success'] == true && data is Map) {
+      try {
+        return parser(Map<String, dynamic>.from(data));
+      } on FormatException {
+        // Report malformed payloads through the existing API error interface.
+      }
+    }
+    throw const ApiException(
+      message: 'Received an unexpected response from the server.',
+    );
+  }
+
+  List<T> _parseList<T>(
+    Map<String, dynamic> response,
+    T Function(Map<String, dynamic> json) parser,
+  ) {
+    final dynamic data = response['data'];
+    if (response['success'] == true && data is List) {
+      try {
+        return data
+            .map((dynamic item) {
+              if (item is! Map) {
+                throw const FormatException('Invalid list item.');
+              }
+              return parser(Map<String, dynamic>.from(item));
+            })
+            .toList(growable: false);
+      } on FormatException {
+        // Report malformed payloads through the existing API error interface.
+      }
+    }
+    throw const ApiException(
+      message: 'Received an unexpected response from the server.',
+    );
+  }
+
+  void _ensureSuccess(Map<String, dynamic> response) {
+    if (response['success'] != true) {
+      throw const ApiException(
+        message: 'Received an unexpected response from the server.',
+      );
+    }
   }
 
   /// Requests server-side token revocation and always clears the local session.

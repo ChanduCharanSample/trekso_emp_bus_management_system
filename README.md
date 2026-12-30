@@ -79,6 +79,10 @@ Full report with commands, actual outputs and test results:
 
 The existing Laravel backend now exposes versioned REST API endpoints under `/api/v1` for employees, buses and trips. See [docs/Day_08_Implementation_Report.md](docs/Day_08_Implementation_Report.md) and [docs/postman/Employee_Bus_Management_API_V1.postman_collection.json](docs/postman/Employee_Bus_Management_API_V1.postman_collection.json).
 
-## Day 09 – Authentication & Role-Based Access Control
+## Day 09 — Authentication & Role-Based Access Control
 
 Laravel Sanctum bearer-token authentication, login/logout/profile endpoints, role-based middleware and employee/driver/admin dashboards and admin endpoints are implemented in `trekso_backend`. See [trekso_backend/README.md](trekso_backend/README.md) for Sanctum setup, synthetic development test accounts, protected endpoints, Postman collection instructions and testing details.
+
+## Day 12 — Bus and Driver Management
+
+Admin bus CRUD, driver CRUD, driver-to-bus assignment APIs and Flutter admin fleet screens are implemented in `trekso_backend` and `trekso_employee_app`. See [docs/Day_12_Bus_Driver_Management_Report.md](docs/Day_12_Bus_Driver_Management_Report.md) for the schema decision, API contract, authorization, Flutter screens, verification results and remaining follow-ups.

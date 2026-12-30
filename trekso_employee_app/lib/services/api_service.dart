@@ -111,6 +111,11 @@ class ApiService {
     );
   }
 
+  Future<Map<String, dynamic>> delete(String path, {String? token}) {
+    final Uri uri = _buildUri(path);
+    return _send(() => _client.delete(uri, headers: _headers(token: token)));
+  }
+
   Uri _buildUri(String path) {
     final String normalizedBase = _baseUrl.endsWith('/')
         ? _baseUrl.substring(0, _baseUrl.length - 1)

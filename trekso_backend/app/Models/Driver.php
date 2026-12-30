@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['user_id', 'driver_code', 'license_number', 'license_expiry', 'experience_years', 'availability_status'])]
 class Driver extends Model
@@ -44,5 +45,13 @@ class Driver extends Model
     public function trips(): HasMany
     {
         return $this->hasMany(Trip::class);
+    }
+
+    /**
+     * Current active bus assignment for this driver, if any.
+     */
+    public function assignment(): HasOne
+    {
+        return $this->hasOne(BusDriverAssignment::class);
     }
 }

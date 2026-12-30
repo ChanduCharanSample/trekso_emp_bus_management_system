@@ -19,6 +19,13 @@ class ApiConfig {
   static const String employeeDashboardPath = '/employee/dashboard';
   static const String driverDashboardPath = '/driver/dashboard';
   static const String adminDashboardPath = '/admin/dashboard';
+  static const String adminBusesPath = '/admin/buses';
+  static const String adminDriversPath = '/admin/drivers';
+
+  static String adminBusPath(int id) => '$adminBusesPath/$id';
+  static String adminDriverPath(int id) => '$adminDriversPath/$id';
+  static String adminBusAssignDriverPath(int id) =>
+      '$adminBusesPath/$id/assign-driver';
 
   static const Duration requestTimeout = Duration(seconds: 15);
 }

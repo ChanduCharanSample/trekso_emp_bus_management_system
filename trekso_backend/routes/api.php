@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BusController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\EmployeeProfileController;
 use App\Http\Controllers\Api\V1\TripController;
@@ -60,8 +61,40 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
                 ->name('admin.dashboard');
             Route::get('/admin/employees', [EmployeeController::class, 'index'])
                 ->name('admin.employees.index');
-            Route::get('/admin/buses', [BusController::class, 'index'])
+            Route::get('/admin/buses', [BusController::class, 'adminIndex'])
                 ->name('admin.buses.index');
+            Route::get('/admin/buses/{id}', [BusController::class, 'adminShow'])
+                ->whereNumber('id')
+                ->name('admin.buses.show');
+            Route::post('/admin/buses', [BusController::class, 'store'])
+                ->name('admin.buses.store');
+            Route::put('/admin/buses/{id}', [BusController::class, 'update'])
+                ->whereNumber('id')
+                ->name('admin.buses.update');
+            Route::delete('/admin/buses/{id}', [BusController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('admin.buses.destroy');
+            Route::post('/admin/buses/{id}/assign-driver', [BusController::class, 'assignDriver'])
+                ->whereNumber('id')
+                ->name('admin.buses.assign-driver');
+            Route::delete('/admin/buses/{id}/assign-driver', [BusController::class, 'unassignDriver'])
+                ->whereNumber('id')
+                ->name('admin.buses.unassign-driver');
+
+            Route::get('/admin/drivers', [DriverController::class, 'index'])
+                ->name('admin.drivers.index');
+            Route::get('/admin/drivers/{id}', [DriverController::class, 'show'])
+                ->whereNumber('id')
+                ->name('admin.drivers.show');
+            Route::post('/admin/drivers', [DriverController::class, 'store'])
+                ->name('admin.drivers.store');
+            Route::put('/admin/drivers/{id}', [DriverController::class, 'update'])
+                ->whereNumber('id')
+                ->name('admin.drivers.update');
+            Route::delete('/admin/drivers/{id}', [DriverController::class, 'destroy'])
+                ->whereNumber('id')
+                ->name('admin.drivers.destroy');
+
             Route::get('/admin/trips', [TripController::class, 'index'])
                 ->name('admin.trips.index');
         });

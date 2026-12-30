@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'package:trekso_employee_app/core/api_config.dart';
 import 'package:trekso_employee_app/models/user.dart';
+import 'package:trekso_employee_app/screens/admin_bus_list_screen.dart';
+import 'package:trekso_employee_app/screens/admin_driver_list_screen.dart';
+import 'package:trekso_employee_app/screens/driver_assignment_screen.dart';
 import 'package:trekso_employee_app/services/auth_service.dart';
 import 'package:trekso_employee_app/widgets/info_card.dart';
 import 'package:trekso_employee_app/widgets/info_card_grid.dart';
@@ -30,16 +33,25 @@ class AdminDashboardScreen extends StatelessWidget {
       authService: authService,
       contentBuilder:
           (BuildContext context, Map<String, dynamic> data, User currentUser) =>
-              _AdminDashboardContent(data: data, user: currentUser),
+              _AdminDashboardContent(
+                data: data,
+                user: currentUser,
+                authService: authService,
+              ),
     );
   }
 }
 
 class _AdminDashboardContent extends StatelessWidget {
-  const _AdminDashboardContent({required this.data, required this.user});
+  const _AdminDashboardContent({
+    required this.data,
+    required this.user,
+    required this.authService,
+  });
 
   final Map<String, dynamic> data;
   final User user;
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +105,56 @@ class _AdminDashboardContent extends StatelessWidget {
           ),
         const SizedBox(height: 24),
         const SectionHeading(
+          title: 'Fleet Management',
+          subtitle: 'Manage buses, drivers and current driver assignments',
+        ),
+        Card(
+          child: Column(
+            children: <Widget>[
+              ListTile(
+                key: const Key('admin_buses_tile'),
+                leading: const Icon(Icons.directions_bus_outlined),
+                title: const Text('Bus Management'),
+                subtitle: const Text('Add, edit, deactivate and remove buses'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(
+                  context,
+                  AdminBusListScreen(authService: authService),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const Key('admin_drivers_tile'),
+                leading: const Icon(Icons.person_pin_circle_outlined),
+                title: const Text('Driver Management'),
+                subtitle: const Text(
+                  'Add, edit, deactivate and remove drivers',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(
+                  context,
+                  AdminDriverListScreen(authService: authService),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const Key('admin_assignment_tile'),
+                leading: const Icon(Icons.assignment_ind_outlined),
+                title: const Text('Driver Assignment'),
+                subtitle: const Text(
+                  'Assign or remove a driver for an active bus',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(
+                  context,
+                  DriverAssignmentScreen(authService: authService),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        const SectionHeading(
           title: 'Access Notice',
           subtitle: 'Authorized by Laravel for the Admin role',
         ),
@@ -103,7 +165,7 @@ class _AdminDashboardContent extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'This dashboard only displays data returned by the protected admin endpoint. Additional administration tools are not part of Day 10.',
+                  'This dashboard only displays data returned by the protected admin endpoint. Fleet tools call the authenticated admin APIs and enforce role checks on the server.',
                   style: theme.textTheme.bodyMedium,
                 ),
               ],
@@ -113,6 +175,10 @@ class _AdminDashboardContent extends StatelessWidget {
         const SizedBox(height: 16),
       ],
     );
+  }
+
+  void _open(BuildContext context, Widget screen) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
   }
 }
 
