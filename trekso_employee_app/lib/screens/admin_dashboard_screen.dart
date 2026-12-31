@@ -4,6 +4,7 @@ import 'package:trekso_employee_app/core/api_config.dart';
 import 'package:trekso_employee_app/models/user.dart';
 import 'package:trekso_employee_app/screens/admin_bus_list_screen.dart';
 import 'package:trekso_employee_app/screens/admin_driver_list_screen.dart';
+import 'package:trekso_employee_app/screens/admin_route_list_screen.dart';
 import 'package:trekso_employee_app/screens/driver_assignment_screen.dart';
 import 'package:trekso_employee_app/services/auth_service.dart';
 import 'package:trekso_employee_app/widgets/info_card.dart';
@@ -148,6 +149,20 @@ class _AdminDashboardContent extends StatelessWidget {
                 onTap: () => _open(
                   context,
                   DriverAssignmentScreen(authService: authService),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                key: const Key('admin_routes_tile'),
+                leading: const Icon(Icons.route_outlined),
+                title: const Text('Route Management'),
+                subtitle: const Text(
+                  'Create routes, manage ordered stops and status',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(
+                  context,
+                  AdminRouteListScreen(authService: authService),
                 ),
               ),
             ],

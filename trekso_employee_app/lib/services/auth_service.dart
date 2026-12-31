@@ -1,5 +1,6 @@
 import 'package:trekso_employee_app/core/api_config.dart';
 import 'package:trekso_employee_app/models/bus.dart';
+import 'package:trekso_employee_app/models/bus_route.dart';
 import 'package:trekso_employee_app/models/driver.dart';
 import 'package:trekso_employee_app/models/employee_profile.dart';
 import 'package:trekso_employee_app/models/user.dart';
@@ -295,6 +296,111 @@ class AuthService {
           _api.delete(ApiConfig.adminDriverPath(id), token: token),
     );
     _ensureSuccess(response);
+  }
+
+  /// Fetches all routes with ordered stops and summary counts (admin only).
+  Future<List<BusRoute>> fetchRoutes() async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.adminRoutesPath, token: token),
+    );
+    return _parseList(response, BusRoute.fromJson);
+  }
+
+  /// Fetches a single route with its ordered stops (admin only).
+  Future<BusRoute> fetchRoute(int id) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.adminRoutePath(id), token: token),
+    );
+    return _parseItem(response, BusRoute.fromJson);
+  }
+
+  /// Creates a route from a validated request payload (admin only).
+  Future<BusRoute> createRoute(Map<String, dynamic> payload) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.post(ApiConfig.adminRoutesPath, body: payload, token: token),
+    );
+    return _parseItem(response, BusRoute.fromJson);
+  }
+
+  /// Updates permitted route fields (admin only).
+  Future<BusRoute> updateRoute(int id, Map<String, dynamic> payload) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.put(ApiConfig.adminRoutePath(id), body: payload, token: token),
+    );
+    return _parseItem(response, BusRoute.fromJson);
+  }
+
+  /// Activates or deactivates a route without touching trips (admin only).
+  Future<BusRoute> updateRouteStatus(int id, String status) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.patch(
+        ApiConfig.adminRouteStatusPath(id),
+        body: <String, dynamic>{'status': status},
+        token: token,
+      ),
+    );
+    return _parseItem(response, BusRoute.fromJson);
+  }
+
+  /// Fetches the ordered stops configured for a route (admin only).
+  Future<List<RouteStop>> fetchRouteStops(int routeId) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) =>
+          _api.get(ApiConfig.adminRouteStopsPath(routeId), token: token),
+    );
+    return _parseList(response, RouteStop.fromJson);
+  }
+
+  /// Adds an existing or new stop to a route at the next sequence (admin only).
+  Future<RouteStop> addRouteStop(
+    int routeId,
+    Map<String, dynamic> payload,
+  ) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.post(
+        ApiConfig.adminRouteStopsPath(routeId),
+        body: payload,
+        token: token,
+      ),
+    );
+    return _parseItem(response, RouteStop.fromJson);
+  }
+
+  /// Updates stop details, sequence or pickup/drop flags on a route (admin only).
+  Future<RouteStop> updateRouteStop(
+    int routeId,
+    int stopId,
+    Map<String, dynamic> payload,
+  ) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.put(
+        ApiConfig.adminRouteStopPath(routeId, stopId),
+        body: payload,
+        token: token,
+      ),
+    );
+    return _parseItem(response, RouteStop.fromJson);
+  }
+
+  /// Removes a stop from a route while preserving the master stop record (admin only).
+  Future<void> removeRouteStop(int routeId, int stopId) async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.delete(
+        ApiConfig.adminRouteStopPath(routeId, stopId),
+        token: token,
+      ),
+    );
+    _ensureSuccess(response);
+  }
+
+  /// Fetches active routes with ordered stops for the signed-in employee.
+  Future<List<BusRoute>> fetchEmployeeRoutes() async {
+    final Map<String, dynamic> response = await _authorizedRequest(
+      (String token) => _api.get(ApiConfig.employeeRoutesPath, token: token),
+    );
+    return _parseList(response, BusRoute.fromJson);
   }
 
   Future<Map<String, dynamic>> _authorizedRequest(

@@ -21,11 +21,18 @@ class ApiConfig {
   static const String adminDashboardPath = '/admin/dashboard';
   static const String adminBusesPath = '/admin/buses';
   static const String adminDriversPath = '/admin/drivers';
+  static const String employeeRoutesPath = '/employee/routes';
+  static const String adminRoutesPath = '/admin/routes';
 
   static String adminBusPath(int id) => '$adminBusesPath/$id';
   static String adminDriverPath(int id) => '$adminDriversPath/$id';
   static String adminBusAssignDriverPath(int id) =>
       '$adminBusesPath/$id/assign-driver';
+  static String adminRoutePath(int id) => '$adminRoutesPath/$id';
+  static String adminRouteStatusPath(int id) => '$adminRoutesPath/$id/status';
+  static String adminRouteStopsPath(int id) => '$adminRoutesPath/$id/stops';
+  static String adminRouteStopPath(int routeId, int stopId) =>
+      '$adminRoutesPath/$routeId/stops/$stopId';
 
   static const Duration requestTimeout = Duration(seconds: 15);
 }

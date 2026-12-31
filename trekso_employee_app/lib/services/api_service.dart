@@ -111,6 +111,21 @@ class ApiService {
     );
   }
 
+  Future<Map<String, dynamic>> patch(
+    String path, {
+    required Map<String, dynamic> body,
+    String? token,
+  }) {
+    final Uri uri = _buildUri(path);
+    return _send(
+      () => _client.patch(
+        uri,
+        headers: _headers(token: token, hasJsonBody: true),
+        body: jsonEncode(body),
+      ),
+    );
+  }
+
   Future<Map<String, dynamic>> delete(String path, {String? token}) {
     final Uri uri = _buildUri(path);
     return _send(() => _client.delete(uri, headers: _headers(token: token)));

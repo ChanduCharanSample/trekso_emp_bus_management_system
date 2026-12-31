@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['route_name', 'route_code', 'start_location', 'end_location', 'estimated_duration', 'status'])]
+#[Fillable(['route_name', 'route_code', 'start_location', 'end_location', 'description', 'estimated_duration', 'status'])]
 class Route extends Model
 {
     /** @use HasFactory<RouteFactory> */

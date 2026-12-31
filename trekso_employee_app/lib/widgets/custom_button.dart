@@ -11,12 +11,14 @@ class CustomButton extends StatelessWidget {
     required this.onPressed,
     this.width,
     this.isLoading = false,
+    this.leadingIcon,
   });
 
   final String text;
   final VoidCallback? onPressed;
   final double? width;
   final bool isLoading;
+  final IconData? leadingIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,23 @@ class CustomButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               )
-            : Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+            : Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (leadingIcon != null) ...<Widget>[
+                    Icon(leadingIcon, size: 19),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
       ),
     );
   }

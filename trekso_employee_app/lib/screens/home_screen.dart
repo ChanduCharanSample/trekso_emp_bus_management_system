@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:trekso_employee_app/core/api_config.dart';
 import 'package:trekso_employee_app/models/user.dart';
+import 'package:trekso_employee_app/screens/employee_route_list_screen.dart';
 import 'package:trekso_employee_app/screens/profile_screen.dart';
 import 'package:trekso_employee_app/screens/widget_demo_screen.dart';
 import 'package:trekso_employee_app/services/auth_service.dart';
@@ -64,6 +65,14 @@ class _EmployeeDashboardContent extends StatelessWidget {
     Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const WidgetDemoScreen()));
+  }
+
+  void _openRoutes(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EmployeeRouteListScreen(authService: authService),
+      ),
+    );
   }
 
   @override
@@ -164,6 +173,23 @@ class _EmployeeDashboardContent extends StatelessWidget {
             ),
           ),
         ],
+        const SizedBox(height: 24),
+        const SectionHeading(
+          title: 'Routes',
+          subtitle: 'Browse active routes and their ordered stops',
+        ),
+        Card(
+          child: ListTile(
+            key: const Key('employee_routes_card'),
+            leading: const Icon(Icons.route_outlined),
+            title: const Text('Available Routes'),
+            subtitle: const Text(
+              'View active routes, stop order and pickup or drop availability.',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _openRoutes(context),
+          ),
+        ),
         const SizedBox(height: 24),
         const SectionHeading(
           title: 'Seat Selection',

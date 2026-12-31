@@ -6,6 +6,9 @@ use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\DriverController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\EmployeeProfileController;
+use App\Http\Controllers\Api\V1\EmployeeRouteController;
+use App\Http\Controllers\Api\V1\RouteController;
+use App\Http\Controllers\Api\V1\RouteStopController;
 use App\Http\Controllers\Api\V1\TripController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -52,6 +55,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             ->middleware('role:employee')
             ->name('employee.dashboard');
 
+        Route::get('/employee/routes', [EmployeeRouteController::class, 'index'])
+            ->middleware('role:employee')
+            ->name('employee.routes.index');
+
         Route::get('/driver/dashboard', [DashboardController::class, 'driver'])
             ->middleware('role:driver')
             ->name('driver.dashboard');
@@ -97,6 +104,35 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
             Route::get('/admin/trips', [TripController::class, 'index'])
                 ->name('admin.trips.index');
+
+            Route::get('/admin/routes', [RouteController::class, 'index'])
+                ->name('admin.routes.index');
+            Route::post('/admin/routes', [RouteController::class, 'store'])
+                ->name('admin.routes.store');
+            Route::get('/admin/routes/{id}', [RouteController::class, 'show'])
+                ->whereNumber('id')
+                ->name('admin.routes.show');
+            Route::put('/admin/routes/{id}', [RouteController::class, 'update'])
+                ->whereNumber('id')
+                ->name('admin.routes.update');
+            Route::patch('/admin/routes/{id}/status', [RouteController::class, 'updateStatus'])
+                ->whereNumber('id')
+                ->name('admin.routes.update-status');
+
+            Route::get('/admin/routes/{id}/stops', [RouteStopController::class, 'index'])
+                ->whereNumber('id')
+                ->name('admin.routes.stops.index');
+            Route::post('/admin/routes/{id}/stops', [RouteStopController::class, 'store'])
+                ->whereNumber('id')
+                ->name('admin.routes.stops.store');
+            Route::put('/admin/routes/{id}/stops/{stopId}', [RouteStopController::class, 'update'])
+                ->whereNumber('id')
+                ->whereNumber('stopId')
+                ->name('admin.routes.stops.update');
+            Route::delete('/admin/routes/{id}/stops/{stopId}', [RouteStopController::class, 'destroy'])
+                ->whereNumber('id')
+                ->whereNumber('stopId')
+                ->name('admin.routes.stops.destroy');
         });
     });
 });

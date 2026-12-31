@@ -16,6 +16,8 @@ class CustomTextField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.onFieldSubmitted,
     this.enabled = true,
+    this.maxLines = 1,
+    this.minLines,
   });
 
   final String label;
@@ -30,6 +32,8 @@ class CustomTextField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final ValueChanged<String>? onFieldSubmitted;
   final bool enabled;
+  final int maxLines;
+  final int? minLines;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,8 @@ class CustomTextField extends StatelessWidget {
       validator: validator,
       onFieldSubmitted: onFieldSubmitted,
       enabled: enabled,
+      maxLines: maxLines,
+      minLines: minLines,
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
