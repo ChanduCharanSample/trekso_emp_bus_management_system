@@ -124,10 +124,19 @@ Local MySQL verification after migration:
 
 ### Flutter
 
-- `flutter test test/route_stop_management_test.dart`: **25 tests passed**.
-  - Covers model parsing/helpers and validation, service paths/payloads/error mapping/401, admin route list/form/details/status toggle, stop list/add/edit/reorder/remove/conflict resequencing, employee route list, dashboard integration and 320px narrow layout for new screens.
+Verified in an isolated worktree at commit `19e64c5` (exact committed branch content, without the preserved local UI working-tree changes):
+
+- `flutter test`: **104 tests passed**.
+  - Day 13 suite `test/route_stop_management_test.dart`: **25 tests passed** covering model parsing/helpers and validation, service paths/payloads/error mapping/401, admin route list/form/details/status toggle, stop list/add/edit/reorder/remove/conflict resequencing, employee route list, dashboard integration and 320px narrow layout for new screens.
+  - Existing suites `test/admin_fleet_test.dart` and `test/widget_test.dart` also pass on the committed branch.
 - `flutter analyze lib`: **No issues found**.
-- Existing targeted tests (`flutter test test/admin_fleet_test.dart test/widget_test.dart`): 77 passed, 2 failed. Both failures are pre-existing narrow-viewport `RenderFlex` overflows (37px in the preserved widget/narrow test and 8.5px in the fleet narrow test) caused by pre-existing uncommitted UI changes in unrelated screens; they are not caused by Day 13 screens. Full `flutter analyze` without a path also reports errors from the pre-existing untracked scratch test `test/_probe_narrow_test.dart`, which is not part of Day 13 and was not committed.
+- Full `flutter analyze` on the committed branch reports 16 pre-existing warnings in legacy `dart_practices/*` files tracked from earlier days (no errors in Day 13 code); those legacy files are deleted in the preserved local working tree.
+
+Local working tree (preserved pre-existing uncommitted UI refinement, not part of the Day 13 commit):
+
+- `flutter test`: **105 tests passed** (includes the untracked scratch probe test `test/_probe_narrow_test.dart`).
+- `flutter analyze`: **No issues found** after the local `dart_practices/*` deletions.
+- Narrow-layout overflow fixes made locally in the preserved UI files (`lib/widgets/trekso_states.dart`, `lib/screens/bus_form_screen.dart`, `lib/screens/driver_form_screen.dart`) are kept with the uncommitted UI work and were not mixed into the Day 13 commit.
 
 ## 7. Manual screenshot checklist (not captured)
 
@@ -150,5 +159,6 @@ The following device/emulator or browser walkthrough screenshots are still requi
 
 ## 8. Follow-up notes
 
-- Manual UI walkthrough on a device/emulator with the running Laravel API is still pending.
-- Pre-existing working-tree UI changes and the untracked probe test remain outside the Day 13 commits.
+- Manual UI walkthrough on a device/emulator with the running Laravel API is still pending; no screenshots have been captured.
+- Pre-existing working-tree UI changes and the untracked probe test remain preserved locally outside the Day 13 commits.
+- The remote `develop` branch was still at Day 07 when this report was updated; the feature branch is based on the Day 12 branch state (`d94656a`).
