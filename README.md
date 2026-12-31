@@ -74,3 +74,19 @@ health-check endpoint (`GET /api/health`).
 
 Full report with commands, actual outputs and test results:
 [docs/Day-05-Report.md](docs/Day-05-Report.md).
+
+## Day 08 – Laravel API v1 Routing & Controllers
+
+The existing Laravel backend now exposes versioned REST API endpoints under `/api/v1` for employees, buses and trips. See [docs/Day_08_Implementation_Report.md](docs/Day_08_Implementation_Report.md) and [docs/postman/Employee_Bus_Management_API_V1.postman_collection.json](docs/postman/Employee_Bus_Management_API_V1.postman_collection.json).
+
+## Day 13 – Route and Stop Management
+
+Day 13 adds admin route CRUD/status APIs, ordered route-stop management APIs, and the employee active-routes endpoint, with Flutter admin and employee screens. See [docs/Day_13_Route_Stop_Management_Report.md](docs/Day_13_Route_Stop_Management_Report.md).
+
+## Day 09 — Authentication & Role-Based Access Control
+
+Laravel Sanctum bearer-token authentication, login/logout/profile endpoints, role-based middleware and employee/driver/admin dashboards and admin endpoints are implemented in `trekso_backend`. See [trekso_backend/README.md](trekso_backend/README.md) for Sanctum setup, synthetic development test accounts, protected endpoints, Postman collection instructions and testing details.
+
+## Day 12 — Bus and Driver Management
+
+Admin bus CRUD, driver CRUD, driver-to-bus assignment APIs and Flutter admin fleet screens are implemented in `trekso_backend` and `trekso_employee_app`. See [docs/Day_12_Bus_Driver_Management_Report.md](docs/Day_12_Bus_Driver_Management_Report.md) for the schema decision, API contract, authorization, Flutter screens, verification results and remaining follow-ups.
